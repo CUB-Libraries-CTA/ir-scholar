@@ -81,7 +81,7 @@ spec:
             requests:
               memory: 1536Mi
             limits:
-              memory: 3Gi # a signature reload briefly holds two databases in memory
+              memory: 4Gi # a signature reload briefly holds two databases in memory
           startupProbe:
             exec:
               command: ["clamdcheck.sh"]
