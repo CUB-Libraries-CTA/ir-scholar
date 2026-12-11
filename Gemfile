@@ -121,3 +121,6 @@ gem "ffi", "= 1.17.2"
 gem "okcomputer", "~> 1.19"
 
 gem 'bulkrax', '~> 9.1.0'
+
+# Virus scanning through clamdscan and the clamd sidecar (see config/initializers/clamby.rb)
+gem "clamby", "~> 1.6"
