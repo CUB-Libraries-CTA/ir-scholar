@@ -91,6 +91,7 @@ gem "bootstrap-sass", "~> 3.0"
 gem "twitter-typeahead-rails", "0.11.1.pre.corejavascript"
 gem "jquery-rails"
 gem "jquery-datatables-rails" # , github: 'rweng/jquery-datatables-rails'
+gem "jquery-fileupload-rails", "~> 1.0"
 gem "jquery-ui-rails"
 gem "devise"
 gem "devise-guests", "~> 0.6"
@@ -107,8 +108,6 @@ gem "rest-client"
 
 gem "riiif", "~> 2.0"
 
-gem "zizia", git: "https://github.com/culibraries/zizia.git", ref: "etd-loader"
-
 gem "posix-spawn"
 gem "font-awesome-rails"
 gem "font-awesome-sass"
@@ -120,3 +119,8 @@ gem "sprockets", "= 3.7.2"
 gem "ffi", "= 1.17.2"
 
 gem "okcomputer", "~> 1.19"
+
+gem 'bulkrax', '~> 9.1.0'
+
+# Virus scanning through clamdscan and the clamd sidecar (see config/initializers/clamby.rb)
+gem "clamby", "~> 1.6"
