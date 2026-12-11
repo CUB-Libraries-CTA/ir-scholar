@@ -3,9 +3,16 @@ namespace :sipity do
   task :cleanup_sipity_threaded, [:proc_count] => :environment do |_t, args|
     args.with_defaults({ proc_count: 4 })
 
-    Sipity::Entity.all.in_groups(args.proc_count.to_i).each_with_index do |entities, index|
-      File.open("./tmp/entities_#{index}", 'w+') do |file|
-        Process.fork do
+    # false: don't pad the last groups with nils
+    groups = Sipity::Entity.all.in_groups(args.proc_count.to_i, false)
+
+    # Forked processes can't share the parent's database connection, so close it and let each open its own
+    ActiveRecord::Base.connection_pool.disconnect!
+
+    groups.each_with_index do |entities, index|
+      Process.fork do
+        ActiveRecord::Base.establish_connection
+        File.open("./tmp/entities_#{index}", 'w+') do |file|
           complete = 0
           entities.each do |s|
             complete += 1
@@ -19,12 +26,15 @@ namespace :sipity do
               s.delete
               next
             rescue => e
-              hyrax.logger.error "Error processing #{s.id} #{e.message}"
+              Hyrax.logger.error "Error processing #{s.id} #{e.message}"
               next
             end
           end
         end
       end
     end
+
+    failed = Process.waitall.reject { |_pid, status| status.success? }
+    abort "#{failed.size} of #{groups.size} cleanup processes failed" if failed.any?
   end
 end

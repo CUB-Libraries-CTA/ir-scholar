@@ -61,7 +61,7 @@ blazegraph.jnl
 
 # Local-only files that must never end up in an image
 # (credentials, build outputs the Dockerfile produces itself, local tooling)
-*.p12
+#*.p12
 /public/assets
 /public/uv
 **/.venv
