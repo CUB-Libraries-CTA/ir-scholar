@@ -122,6 +122,52 @@ spec:
   ephemeral storage.
 
 
+## Derivatives worker
+
+`CharacterizeJob` (FITS) and `CreateDerivativesJob` (Ghostscript, ImageMagick,
+LibreOffice) use far more memory than other jobs. They can run on their own Sidekiq
+Deployment with low concurrency, so a burst of uploads, a Bulkrax import or a
+`scholar:thumbnails:repair` run can't overload the main worker (see
+`config/initializers/hacks/derivatives_queue.rb`).
+
+1. Create a second Deployment from the worker's: same image, env, liveness probe, and the
+   derivatives (`HYRAX_DERIVATIVES_PATH`) and uploads (`HYRAX_UPLOAD_PATH`) volumes.
+   It doesn't need the ClamAV sidecar; `IngestJob`, which scans, stays on the main worker.
+
+    ```yaml
+          containers:
+            - name: derivatives-worker
+              # same image, volumes and env as the worker, plus:
+              env:
+                - name: SIDEKIQ_QUEUES
+                  value: derivatives
+                - name: RAILS_MAX_THREADS # Sidekiq concurrency
+                  value: "2"
+                - name: DB_POOL # at least the concurrency
+                  value: "3"
+              resources:
+                # Request what you limit, so nodes aren't overcommitted. Size it for one
+                # FITS run plus one Ghostscript or LibreOffice run per thread on your
+                # largest files.
+                requests:
+                  memory: 4Gi
+                limits:
+                  memory: 4Gi
+    ```
+
+2. Once it's running, set `SIDEKIQ_DERIVATIVES_QUEUE=derivatives` on the web, worker and
+   derivatives-worker Deployments. Every pod that queues these jobs reads it: the worker
+   (after ingest), the derivatives worker (characterization queues derivatives) and web
+   (reverting a file version). Until it's set the jobs stay on the `ingest` queue, so
+   step 1 can be done in any order.
+3. Leave `derivatives` out of the main worker's queues (its default list is `default`,
+   `ingest`, `import` and `export`).
+
+To go back, unset `SIDEKIQ_DERIVATIVES_QUEUE`. Jobs already on the `derivatives` queue
+still need the derivatives worker, or `derivatives` added to the main worker's
+`SIDEKIQ_QUEUES` for a while, to drain.
+
+
 ## Scholar Administration set 
 
 
