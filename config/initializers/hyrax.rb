@@ -58,7 +58,11 @@ Hyrax.config do |config|
   config.uploader = {
     limitConcurrentUploads: 6,
     maxNumberOfFiles: 100,
-    maxFileSize: 10000.megabytes
+    maxFileSize: 10000.megabytes,
+    # Send files in chunks so a large upload never reaches the server as one request.
+    # Compiled into the uploader JS at asset precompile time, and must stay below the
+    # ingress proxy-body-size. See config/initializers/hacks/uploads_controller.rb
+    maxChunkSize: 100.megabytes
   }
 
   # Enable displaying usage statistics in the UI
