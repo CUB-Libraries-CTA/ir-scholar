@@ -318,6 +318,9 @@ end
 
 Date::DATE_FORMATS[:standard] = "%Y-%m-%d"
 
+# Strip Word markup from abstracts before ModelActor applies the attributes to the work
+Hyrax::CurationConcern.actor_factory.insert_before Hyrax::Actors::ModelActor, Scholar::CleanAbstractActor
+
 # Qa::Authorities::Local.register_subauthority('subjects', 'Qa::Authorities::Local::TableBasedAuthority')
 # Qa::Authorities::Local.register_subauthority('languages', 'Qa::Authorities::Local::TableBasedAuthority')
 # Qa::Authorities::Local.register_subauthority('genres', 'Qa::Authorities::Local::TableBasedAuthority')
