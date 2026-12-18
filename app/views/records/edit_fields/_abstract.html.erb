@@ -4,8 +4,15 @@
 <%= f.input key, input_html: { class: 'form-control myabstract', rows: '24', type: 'textarea', style: "width:100%;height:400px;display:flex;" }, required: f.object.required?(key) %>
 <% end %>
 <script>
+// The paste plugin strips Word's markup from pasted text, and valid_elements keeps the
+// same tags Scholar::HtmlCleaner keeps when the abstract is saved. The toolbar only
+// offers formatting that survives.
 tinymce.init({
-selector: '.myabstract'
+selector: '.myabstract',
+plugins: 'paste lists link',
+menubar: false,
+toolbar: 'undo redo | bold italic | superscript subscript | bullist numlist | link',
+valid_elements: '<%= Scholar::HtmlCleaner.tinymce_valid_elements %>'
 });
 try {
   $('.myabstract').parent().parent().removeClass("listing")
