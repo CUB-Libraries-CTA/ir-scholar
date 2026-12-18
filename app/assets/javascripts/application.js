@@ -19,6 +19,10 @@
 //= require dataTables/jquery.dataTables
 //= require dataTables/bootstrap/3/jquery.dataTables.bootstrap
 //= require blacklight/blacklight
+// openseadragon and blacklight_gallery must load before hyrax: almond.js (required by hyrax) rejects the
+// anonymous AMD define() calls in OpenSeadragon/imagesLoaded/Masonry and aborts the whole bundle.
+//= require openseadragon
+//= require blacklight_gallery/default
 
 //= require tinymce
 
