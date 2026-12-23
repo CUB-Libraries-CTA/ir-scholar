@@ -310,6 +310,10 @@ Hyrax.config do |config|
   # WARNING: KEEP THIS SECRET. DO NOT STORE IN REPOSITORY
   config.recaptcha_secret_key = ENV.fetch("RECAPTCHA_SECRET_KEY", "xxxx")
   config.collection_model = '::Collection'
+
+  # Scan uploads through the clamd sidecar on the worker; development and test keep
+  # Hyrax's null scanner
+  config.virus_scanner = Scholar::ClambyVirusScanner if Rails.env.production?
 end
 
 Date::DATE_FORMATS[:standard] = "%Y-%m-%d"
@@ -317,3 +321,8 @@ Date::DATE_FORMATS[:standard] = "%Y-%m-%d"
 # Qa::Authorities::Local.register_subauthority('subjects', 'Qa::Authorities::Local::TableBasedAuthority')
 # Qa::Authorities::Local.register_subauthority('languages', 'Qa::Authorities::Local::TableBasedAuthority')
 # Qa::Authorities::Local.register_subauthority('genres', 'Qa::Authorities::Local::TableBasedAuthority')
+
+# set bulkrax default work type to first curation_concern if it isn't already set
+if Bulkrax.default_work_type.blank?
+  Bulkrax.default_work_type = Hyrax.config.curation_concerns.first.to_s
+end
