@@ -53,6 +53,7 @@ RUN apk update && \
     apk --update --no-cache add build-base \
     bash \
     curl \
+    libxml2-dev \
     unzip \
     yaml \
     zlib-dev \
@@ -88,7 +89,7 @@ RUN gem update --system $RUBYGEMS_VERSION \
     && bundle config set --local without 'development test' \
     && bundle install --jobs "$(nproc)" \
     && rm -rf /data/tmp \
-    && mkdir /data/tmp
+    && mkdir /data/tmp && mkdir /data/tmp/imports && mkdir /data/tmp/exports
 
 # JS dependencies (cached separately from the source). The postinstall script builds
 # public/uv (UniversalViewer) from node_modules and config/uv; node_modules is also an asset
